@@ -1,0 +1,30 @@
+@page
+@model GestionDeRadios.Web.Pages.Usuarios.IndexModel
+@{ ViewData["Title"] = "Usuarios"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Usuarios del sistema</h3>
+    <a asp-page="Create" class="btn btn-primary">➕ Nuevo usuario</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+        <thead class="table-light">
+            <tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Activo</th><th>Último acceso</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var u in Model.Usuarios)
+        {
+            <tr>
+                <td>@u.UsuarioLogin</td>
+                <td>@u.NombreCompleto</td>
+                <td>@u.Correo</td>
+                <td><span class="badge bg-secondary">@u.Rol?.Nombre</span></td>
+                <td>@(u.Activo ? "Sí" : "No")</td>
+                <td>@(u.UltimoAcceso?.ToString("dd/MM/yyyy HH:mm"))</td>
+                <td><a asp-page="Edit" asp-route-id="@u.UsuarioId" class="btn btn-sm btn-outline-primary py-0">Editar</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

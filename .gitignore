@@ -1,0 +1,26 @@
+# ---- Compilados .NET ----
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.dll
+*.pdb
+
+# ---- Secretos / configuración local (NO subir credenciales) ----
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.local.json
+*.env
+.env
+
+# ---- Config local de Claude Code ----
+.claude/
+
+# ---- Datos con información personal (empleados) ----
+ESTATUS DE RADIOS.xlsx
+*.xlsx
+
+# ---- Varios ----
+.vs/
+*.log

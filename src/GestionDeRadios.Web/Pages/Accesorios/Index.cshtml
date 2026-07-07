@@ -1,0 +1,59 @@
+@page
+@model GestionDeRadios.Web.Pages.Accesorios.IndexModel
+@{ ViewData["Title"] = "Accesorios"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Accesorios de radios</h3>
+    @if (User.IsInRole("ADMIN") || User.IsInRole("CAPTURISTA"))
+    {
+        <a asp-page="Create" class="btn btn-primary">➕ Nuevo accesorio</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <input name="Q" value="@Model.Q" class="form-control form-control-sm" placeholder="Artículo, colaborador, N° col, depto…" />
+    </div>
+    <div class="col-md-2">
+        <select name="Anio" class="form-select form-select-sm">
+            <option value="">Todos los años</option>
+            @foreach (var a in Model.Anios)
+            {
+                <option value="@a" selected="@(Model.Anio == a)">@a</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-sm btn-secondary">Filtrar</button>
+        <a asp-page="Index" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+        <thead class="table-light">
+            <tr><th>Fecha</th><th>Cant.</th><th>Artículo</th><th>Marca</th><th>Depto</th><th>Colaborador</th><th>Recuperar</th><th>Estatus</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var a in Model.Items)
+        {
+            <tr>
+                <td>@a.Fecha.ToString("dd/MM/yyyy")</td>
+                <td>@a.Cantidad</td>
+                <td>@a.Articulo</td>
+                <td>@a.Marca</td>
+                <td class="text-truncate" style="max-width:130px;" title="@a.Departamento">@a.Departamento</td>
+                <td class="text-truncate" style="max-width:150px;" title="@a.NombreColaborador">@a.NombreColaborador</td>
+                <td>@a.Recuperar</td>
+                <td><span class="badge" style="background-color:@(a.Estatus?.Color ?? "#6c757d")">@a.Estatus?.Nombre</span></td>
+                <td>
+                    @if (User.IsInRole("ADMIN") || User.IsInRole("CAPTURISTA"))
+                    {
+                        <a asp-page="Edit" asp-route-id="@a.RegistroAccesorioId" class="btn btn-sm btn-outline-primary py-0">Editar</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

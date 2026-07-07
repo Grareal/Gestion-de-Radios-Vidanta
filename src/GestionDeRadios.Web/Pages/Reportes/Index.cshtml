@@ -1,0 +1,119 @@
+@page
+@model GestionDeRadios.Web.Pages.Reportes.IndexModel
+@{ ViewData["Title"] = "Reportes"; }
+
+<h3 class="mb-3">Reportes de radios</h3>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-0">Año</label>
+            <select name="Anio" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                @foreach (var a in Model.Anios)
+                {
+                    <option value="@a" selected="@(Model.Anio == a)">@a</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-0">Desde</label>
+            <input type="date" name="Desde" value="@(Model.Desde?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-0">Hasta</label>
+            <input type="date" name="Hasta" value="@(Model.Hasta?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-0">Estatus</label>
+            <select name="EstatusId" asp-items="Model.Estatuses" class="form-select form-select-sm"><option value="">Todos</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-0">Grupo</label>
+            <select name="Grupo" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                @foreach (var g in new[] { "RECIBIDO", "EN_PROCESO", "TERMINADO", "BAJA" })
+                {
+                    <option value="@g" selected="@(Model.Grupo == g)">@g</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-0">Departamento</label>
+            <input name="Depto" value="@Model.Depto" class="form-control form-control-sm" />
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label small mb-0">Buscar (serie, colaborador, N° col)</label>
+            <input name="Q" value="@Model.Q" class="form-control form-control-sm" />
+        </div>
+        <div class="col-12 col-md-8 d-flex gap-2 align-items-end">
+            <button class="btn btn-sm btn-primary">Aplicar filtros</button>
+            <a asp-page="Index" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+            <a class="btn btn-sm btn-success ms-auto"
+               asp-page-handler="Export"
+               asp-route-Anio="@Model.Anio" asp-route-Desde="@(Model.Desde?.ToString("yyyy-MM-dd"))"
+               asp-route-Hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-EstatusId="@Model.EstatusId"
+               asp-route-Grupo="@Model.Grupo" asp-route-Depto="@Model.Depto" asp-route-Q="@Model.Q">
+                ⬇ Exportar a Excel
+            </a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card text-white bg-dark shadow-sm"><div class="card-body">
+            <div class="small text-uppercase">Total filtrado</div>
+            <div class="display-6 fw-bold">@Model.Total</div>
+        </div></div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold py-1">Por estatus</div>
+            <div class="card-body py-2">
+                @{ int maxE = Model.PorEstatus.Count > 0 ? Model.PorEstatus.Max(x => x.Total) : 0; }
+                @foreach (var e in Model.PorEstatus)
+                {
+                    <div class="d-flex justify-content-between small"><span>@e.Etiqueta</span><span class="fw-semibold">@e.Total</span></div>
+                    <div class="progress mb-1" style="height:6px;"><div class="progress-bar" style="width:@(maxE==0?0:e.Total*100/maxE)%;background-color:@(e.Color ?? "#6c757d")"></div></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold py-1">Top departamentos</div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var d in Model.PorDepto)
+                {
+                    <li class="list-group-item d-flex justify-content-between py-1"><span class="text-truncate" style="max-width:220px">@d.Etiqueta</span><span class="badge bg-secondary">@d.Total</span></li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between py-1">
+        <span class="fw-semibold">Detalle @(Model.Total > IndexModel.MaxDetalle ? $"(mostrando {IndexModel.MaxDetalle} de {Model.Total} — exporta para ver todo)" : "")</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Folio</th><th>Fecha</th><th>Serie</th><th>Modelo</th><th>Colaborador</th><th>Depto</th><th>Estatus</th></tr></thead>
+            <tbody>
+            @foreach (var o in Model.Detalle)
+            {
+                <tr>
+                    <td><a asp-page="/Ordenes/Details" asp-route-id="@o.OrdenServicioId">@o.Folio</a></td>
+                    <td>@o.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@o.Radio?.Serie</td>
+                    <td>@o.Radio?.Modelo</td>
+                    <td class="text-truncate" style="max-width:160px">@o.NombreColaborador</td>
+                    <td class="text-truncate" style="max-width:130px">@o.Departamento</td>
+                    <td><span class="badge" style="background-color:@(o.Estatus?.Color ?? "#6c757d")">@o.Estatus?.Nombre</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

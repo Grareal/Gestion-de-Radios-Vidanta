@@ -1,0 +1,48 @@
+@page
+@model GestionDeRadios.Web.Pages.ConsultaModel
+@{ ViewData["Title"] = "Consulta de estatus"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h3 class="mb-1">Consulta el estatus de tu radio</h3>
+        <p class="text-muted">Escribe tu número de colaborador para ver el avance de tus radios en reparación.</p>
+
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-8 col-md-6">
+                <input name="Clave" value="@Model.Clave" class="form-control form-control-lg" placeholder="N° de colaborador" autofocus />
+            </div>
+            <div class="col-4 col-md-3">
+                <button class="btn btn-primary btn-lg w-100">Consultar</button>
+            </div>
+        </form>
+
+        @if (Model.Busco)
+        {
+            if (Model.Radios.Count == 0)
+            {
+                <div class="alert alert-info">No se encontraron radios registrados para el número <strong>@Model.Clave</strong>.</div>
+            }
+            else
+            {
+                <h5 class="mb-3">@(Model.Nombre ?? ("Colaborador " + Model.Clave)) — @Model.Radios.Count radio(s)</h5>
+                @foreach (var o in Model.Radios)
+                {
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">@o.Radio?.Marca @o.Radio?.Modelo <span class="text-muted">· Serie @o.Radio?.Serie</span></div>
+                                <div class="small text-muted">Ingresó el @o.Fecha.ToString("dd/MM/yyyy")@(o.ObservacionesFalla != null ? " · " + o.ObservacionesFalla : "")</div>
+                                @if (o.FechaReparacion != null)
+                                {
+                                    <div class="small text-success">Atendido el @o.FechaReparacion.Value.ToString("dd/MM/yyyy")</div>
+                                }
+                            </div>
+                            <span class="badge fs-6" style="background-color:@(o.Estatus?.Color ?? "#6c757d")">@o.Estatus?.Nombre</span>
+                        </div>
+                    </div>
+                }
+                <p class="text-muted small">¿Dudas sobre tu equipo? Comunícate con el área de TI.</p>
+            }
+        }
+    </div>
+</div>

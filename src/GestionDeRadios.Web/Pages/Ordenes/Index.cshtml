@@ -1,0 +1,86 @@
+@page
+@model GestionDeRadios.Web.Pages.Ordenes.IndexModel
+@{ ViewData["Title"] = "Radios"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Radios en reparación</h3>
+    @if (User.IsInRole("ADMIN") || User.IsInRole("CAPTURISTA"))
+    {
+        <a asp-page="Create" class="btn btn-primary">➕ Nuevo registro</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label class="form-label small mb-0">Buscar</label>
+        <input name="Q" value="@Model.Q" class="form-control form-control-sm" placeholder="Serie, ID, colaborador, N° col, depto, folio…" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small mb-0">Estatus</label>
+        <select name="EstatusId" asp-items="Model.Estatuses" class="form-select form-select-sm"><option value="">Todos</option></select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-0">Año</label>
+        <select name="Anio" class="form-select form-select-sm">
+            <option value="">Todos</option>
+            @foreach (var a in Model.Anios)
+            {
+                <option value="@a" selected="@(Model.Anio == a)">@a</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-sm btn-secondary">Filtrar</button>
+        <a asp-page="Index" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<p class="text-muted small">@Model.TotalRegistros registro(s)</p>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Folio</th><th>Fecha</th><th>Serie</th><th>ID</th><th>Modelo</th>
+                <th>Colaborador</th><th>Depto</th><th>Falla</th><th>Estatus</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var o in Model.Items)
+        {
+            <tr>
+                <td>@(o.Folio ?? ("#" + o.OrdenServicioId))</td>
+                <td>@o.Fecha.ToString("dd/MM/yyyy")</td>
+                <td>@o.Radio?.Serie</td>
+                <td>@o.Radio?.NumeroInventario</td>
+                <td>@o.Radio?.Modelo</td>
+                <td class="text-truncate" style="max-width:160px;" title="@o.NombreColaborador">@o.NombreColaborador</td>
+                <td class="text-truncate" style="max-width:130px;" title="@o.Departamento">@o.Departamento</td>
+                <td class="text-truncate" style="max-width:160px;" title="@o.ObservacionesFalla">@o.ObservacionesFalla</td>
+                <td><span class="badge" style="background-color:@(o.Estatus?.Color ?? "#6c757d")">@o.Estatus?.Nombre</span></td>
+                <td class="text-nowrap">
+                    <a asp-page="Details" asp-route-id="@o.OrdenServicioId" class="btn btn-sm btn-outline-secondary py-0">Ver</a>
+                    @if (User.IsInRole("ADMIN") || User.IsInRole("CAPTURISTA"))
+                    {
+                        <a asp-page="Edit" asp-route-id="@o.OrdenServicioId" class="btn btn-sm btn-outline-primary py-0">Editar</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPaginas > 1)
+{
+    <nav>
+        <ul class="pagination pagination-sm">
+            @for (int p = 1; p <= Model.TotalPaginas; p++)
+            {
+                <li class="page-item @(p == Model.Pagina ? "active" : "")">
+                    <a class="page-link" asp-route-Pagina="@p" asp-route-Q="@Model.Q" asp-route-EstatusId="@Model.EstatusId" asp-route-Anio="@Model.Anio">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

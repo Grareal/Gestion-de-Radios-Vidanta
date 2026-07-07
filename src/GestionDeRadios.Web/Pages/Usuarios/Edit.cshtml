@@ -1,0 +1,22 @@
+@page "{id:int}"
+@model GestionDeRadios.Web.Pages.Usuarios.EditModel
+@{ ViewData["Title"] = "Editar usuario"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h3 class="mb-3">Editar usuario · @Model.Login</h3>
+        <form method="post" class="card card-body shadow-sm">
+            <input type="hidden" asp-for="Input.UsuarioId" />
+            <div asp-validation-summary="All" class="text-danger small"></div>
+            <div class="mb-3"><label class="form-label">Nombre completo</label><input asp-for="Input.NombreCompleto" class="form-control" /></div>
+            <div class="mb-3"><label class="form-label">Correo</label><input asp-for="Input.Correo" type="email" class="form-control" /></div>
+            <div class="mb-3"><label class="form-label">Rol</label><select asp-for="Input.RolId" asp-items="Model.Roles" class="form-select"></select></div>
+            <div class="form-check mb-3"><input asp-for="Input.Activo" class="form-check-input" /><label class="form-check-label">Activo</label></div>
+            <div class="mb-3"><label class="form-label">Restablecer contraseña</label><input asp-for="Input.NuevaPassword" type="text" class="form-control" placeholder="Dejar vacío para no cambiar" /></div>
+            <div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

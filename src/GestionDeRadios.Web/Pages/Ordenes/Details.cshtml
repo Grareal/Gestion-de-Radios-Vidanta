@@ -1,0 +1,93 @@
+@page "{id:int}"
+@model GestionDeRadios.Web.Pages.Ordenes.DetailsModel
+@{ ViewData["Title"] = "Detalle"; var o = Model.Orden; var puedeEditar = User.IsInRole("ADMIN") || User.IsInRole("CAPTURISTA"); }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">@(o.Folio ?? ("Registro #" + o.OrdenServicioId))</h3>
+    <div>
+        @if (puedeEditar)
+        {
+            <a asp-page="Edit" asp-route-id="@o.OrdenServicioId" class="btn btn-outline-primary">Editar</a>
+        }
+        <a asp-page="Index" class="btn btn-outline-secondary">Volver</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Datos del registro</span>
+                <span class="badge fs-6" style="background-color:@(o.Estatus?.Color ?? "#6c757d")">@o.Estatus?.Nombre</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Fecha</dt><dd class="col-sm-8">@o.Fecha.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Serie</dt><dd class="col-sm-8">@o.Radio?.Serie</dd>
+                    <dt class="col-sm-4">ID / Inventario</dt><dd class="col-sm-8">@o.Radio?.NumeroInventario</dd>
+                    <dt class="col-sm-4">Marca / Modelo</dt><dd class="col-sm-8">@o.Radio?.Marca @o.Radio?.Modelo</dd>
+                    <dt class="col-sm-4">Canal</dt><dd class="col-sm-8">@o.Radio?.Canal</dd>
+                    <dt class="col-sm-4">Colaborador</dt><dd class="col-sm-8">@o.NombreColaborador @(o.ClaveNomina != null ? $"(N° {o.ClaveNomina})" : "")</dd>
+                    <dt class="col-sm-4">Departamento</dt><dd class="col-sm-8">@o.Departamento</dd>
+                    <dt class="col-sm-4">Correo / Ext</dt><dd class="col-sm-8">@o.Correo @(string.IsNullOrEmpty(o.Extension) ? "" : " · ext " + o.Extension)</dd>
+                    <dt class="col-sm-4">Falla</dt><dd class="col-sm-8">@o.ObservacionesFalla</dd>
+                    <dt class="col-sm-4">Fecha reparación</dt><dd class="col-sm-8">@(o.FechaReparacion?.ToString("dd/MM/yyyy"))</dd>
+                    <dt class="col-sm-4">Pase de salida</dt><dd class="col-sm-8">@o.PaseSalida</dd>
+                    <dt class="col-sm-4">Folio de baja</dt><dd class="col-sm-8">@o.FolioBaja</dd>
+                    <dt class="col-sm-4">ODS</dt><dd class="col-sm-8">@o.Ods</dd>
+                    <dt class="col-sm-4">Partes empleadas</dt><dd class="col-sm-8">@o.PartesEmpleadas</dd>
+                    <dt class="col-sm-4">Ticket recuperación</dt><dd class="col-sm-8">@o.TicketRecuperacion</dd>
+                    <dt class="col-sm-4">Resguardo/Obs.</dt><dd class="col-sm-8">@o.ResguardoObserv</dd>
+                </dl>
+            </div>
+            <div class="card-footer text-muted small">
+                Origen: @o.Origen @(o.HojaOrigen != null ? "· " + o.HojaOrigen : "") · Creado por @o.CreadoPor el @o.CreadoEn.ToString("dd/MM/yyyy HH:mm")
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (puedeEditar)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-semibold">Cambiar estatus</div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="CambiarEstatus" asp-route-id="@o.OrdenServicioId">
+                        <div class="mb-2">
+                            <select asp-for="NuevoEstatusId" asp-items="Model.Estatuses" class="form-select"></select>
+                        </div>
+                        <div class="mb-2">
+                            <textarea asp-for="Comentario" class="form-control" rows="2" placeholder="Comentario (opcional)"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Actualizar estatus</button>
+                    </form>
+                </div>
+            </div>
+        }
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Historial</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var h in Model.Historial)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>
+                                @if (h.EstatusAnterior != null)
+                                {
+                                    <span class="badge bg-light text-dark">@h.EstatusAnterior.Nombre</span> <span>→</span>
+                                }
+                                <span class="badge" style="background-color:@(h.EstatusNuevo?.Color ?? "#6c757d")">@h.EstatusNuevo?.Nombre</span>
+                            </span>
+                            <small class="text-muted">@h.CreadoEn.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                        @if (!string.IsNullOrEmpty(h.Comentario))
+                        {
+                            <div class="small mt-1">@h.Comentario</div>
+                        }
+                        <div class="small text-muted">@(h.Usuario?.NombreCompleto ?? "Sistema")</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

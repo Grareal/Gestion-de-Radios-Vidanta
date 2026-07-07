@@ -1,0 +1,55 @@
+@page "{id:int}"
+@model GestionDeRadios.Web.Pages.Accesorios.EditModel
+@{ ViewData["Title"] = "Editar accesorio"; }
+
+<h3 class="mb-3">Editar accesorio @(Model.Input.Folio ?? ("#" + Model.Input.RegistroAccesorioId))</h3>
+<form method="post">
+    <input type="hidden" asp-for="Input.RegistroAccesorioId" />
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Accesorio</div>
+                <div class="card-body row">
+                    <div class="col-6 mb-3"><label class="form-label">Fecha</label><input asp-for="Input.Fecha" type="date" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Cantidad</label><input asp-for="Input.Cantidad" type="number" class="form-control" /></div>
+                    <div class="col-12 mb-3"><label class="form-label">Artículo</label><input asp-for="Input.Articulo" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Tipo / Modelo</label><input asp-for="Input.TipoModelo" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Marca</label><input asp-for="Input.Marca" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Modelo del radio</label><input asp-for="Input.ModeloRadio" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">¿Recuperar?</label>
+                        <select asp-for="Input.Recuperar" class="form-select"><option value="">—</option><option>SI</option><option>NO</option><option>N/A</option></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-semibold">Colaborador</div>
+                <div class="card-body row">
+                    <div class="col-4 mb-3"><label class="form-label">N° col</label><input asp-for="Input.ClaveNomina" class="form-control" /></div>
+                    <div class="col-8 mb-3"><label class="form-label">Nombre</label><input asp-for="Input.NombreColaborador" class="form-control" /></div>
+                    <div class="col-12 mb-3"><label class="form-label">Departamento</label><input asp-for="Input.Departamento" class="form-control" /></div>
+                    <div class="col-8 mb-3"><label class="form-label">Correo</label><input asp-for="Input.Correo" type="email" class="form-control" /></div>
+                    <div class="col-4 mb-3"><label class="form-label">Ext.</label><input asp-for="Input.Extension" class="form-control" /></div>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Seguimiento</div>
+                <div class="card-body row">
+                    <div class="col-6 mb-3"><label class="form-label">Estatus</label><select asp-for="Input.EstatusId" asp-items="Model.Estatuses" class="form-select"></select></div>
+                    <div class="col-6 mb-3"><label class="form-label">Folio de baja</label><input asp-for="Input.FolioBaja" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Solicitud</label><input asp-for="Input.Solicitud" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Requisición</label><input asp-for="Input.Requisicion" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Ticket recuperación</label><input asp-for="Input.TicketRecuperacion" class="form-control" /></div>
+                    <div class="col-6 mb-3"><label class="form-label">Ticket</label><input asp-for="Input.Ticket" class="form-control" /></div>
+                    <div class="col-12 mb-3"><label class="form-label">Seguimiento del folio</label><input asp-for="Input.SeguimientoFolio" class="form-control" /></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

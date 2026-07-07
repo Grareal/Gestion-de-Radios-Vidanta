@@ -1,0 +1,126 @@
+@page
+@model GestionDeRadios.Web.Pages.Ordenes.CreateModel
+@{ ViewData["Title"] = "Nuevo registro"; }
+
+<h3 class="mb-3">Nuevo registro de radio</h3>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Colaborador</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">N° de colaborador</label>
+                        <div class="input-group">
+                            <input asp-for="Input.ClaveNomina" class="form-control" id="clave" />
+                            <button type="button" class="btn btn-outline-secondary" id="btnBuscar">Buscar</button>
+                        </div>
+                        <div class="form-text" id="msgEmpleado"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input asp-for="Input.NombreColaborador" class="form-control" id="nombre" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Departamento</label>
+                        <input asp-for="Input.Departamento" class="form-control" id="departamento" />
+                    </div>
+                    <div class="row">
+                        <div class="col-8 mb-3">
+                            <label class="form-label">Correo (para avisos)</label>
+                            <input asp-for="Input.Correo" type="email" class="form-control" />
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="form-label">Extensión</label>
+                            <input asp-for="Input.Extension" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-semibold">Radio</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Serie</label>
+                            <input asp-for="Input.Serie" class="form-control" />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">ID / Inventario</label>
+                            <input asp-for="Input.NumeroInventario" class="form-control" />
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="form-label">Marca</label>
+                            <input asp-for="Input.Marca" class="form-control" />
+                        </div>
+                        <div class="col-5 mb-3">
+                            <label class="form-label">Modelo</label>
+                            <input asp-for="Input.Modelo" class="form-control" />
+                        </div>
+                        <div class="col-3 mb-3">
+                            <label class="form-label">Canal</label>
+                            <input asp-for="Input.Canal" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Servicio</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Fecha</label>
+                            <input asp-for="Input.Fecha" type="date" class="form-control" />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Estatus</label>
+                            <select asp-for="Input.EstatusId" asp-items="Model.Estatuses" class="form-select"></select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Observaciones / Falla</label>
+                            <textarea asp-for="Input.ObservacionesFalla" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+document.getElementById('btnBuscar').addEventListener('click', async function () {
+    var clave = document.getElementById('clave').value.trim();
+    var msg = document.getElementById('msgEmpleado');
+    if (!clave) { msg.textContent = 'Escribe un número de colaborador.'; return; }
+    msg.textContent = 'Buscando…';
+    try {
+        var resp = await fetch('?handler=Empleado&clave=' + encodeURIComponent(clave));
+        var d = await resp.json();
+        if (d.ok) {
+            document.getElementById('nombre').value = d.nombre || '';
+            document.getElementById('departamento').value = d.departamento || '';
+            msg.className = 'form-text ' + (d.baja ? 'text-danger' : 'text-success');
+            msg.textContent = d.baja ? '⚠ Colaborador dado de BAJA en RH: ' + d.nombre : '✓ ' + d.nombre;
+        } else {
+            msg.className = 'form-text text-danger';
+            msg.textContent = 'No se encontró el colaborador. Puedes capturar los datos manualmente.';
+        }
+    } catch (e) {
+        msg.className = 'form-text text-danger';
+        msg.textContent = 'Error consultando el origen de colaboradores.';
+    }
+});
+document.getElementById('clave').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnBuscar').click(); }
+});
+</script>
+}
