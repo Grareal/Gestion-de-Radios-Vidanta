@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionDeRadios.Web.Pages.Ordenes;
 
-[Authorize(Policy = "PuedeEditar")]
+[Authorize(Policy = "SoloAdmin")]
 public class EditModel : PageModel
 {
     private readonly AppDbContext _db;

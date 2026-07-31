@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionDeRadios.Web.Pages.Ordenes;
 
-[Authorize]
+[Authorize(Policy = "SoloAdmin")]
 public class DetailsModel : PageModel
 {
     private readonly AppDbContext _db;
@@ -30,8 +30,6 @@ public class DetailsModel : PageModel
 
     public async Task<IActionResult> OnPostCambiarEstatusAsync(int id)
     {
-        if (!User.IsInRole("ADMIN") && !User.IsInRole("CAPTURISTA")) return Forbid();
-
         var orden = await _db.Ordenes.FirstOrDefaultAsync(o => o.OrdenServicioId == id);
         if (orden == null) return NotFound();
 

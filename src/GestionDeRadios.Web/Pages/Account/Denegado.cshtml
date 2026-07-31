@@ -3,5 +3,12 @@
 <div class="text-center mt-5">
     <h1 class="display-6">🚫 Acceso denegado</h1>
     <p class="text-muted">No tienes permiso para acceder a esta sección.</p>
-    <a asp-page="/Index" class="btn btn-primary">Volver al panel</a>
+    @if (User.IsInRole("CAPTURISTA"))
+    {
+        <a asp-page="/Ordenes/Create" class="btn btn-primary">Volver a captura</a>
+    }
+    else
+    {
+        <a asp-page="/Index" class="btn btn-primary">Volver al panel</a>
+    }
 </div>

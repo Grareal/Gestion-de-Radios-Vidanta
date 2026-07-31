@@ -1,14 +1,24 @@
 using GestionDeRadios.Web.Data;
 using GestionDeRadios.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
 
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("AppDb")));
 
 builder.Services.AddScoped<EmpleadoService>();
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys")))
+    .SetApplicationName("GestionDeRadios.Web");
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
@@ -23,8 +33,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization(o =>
 {
-    // Puede crear/editar registros: Admin y Capturista.
-    o.AddPolicy("PuedeEditar", p => p.RequireRole("ADMIN", "CAPTURISTA"));
+    // Puede capturar registros: Admin y Capturista.
+    o.AddPolicy("PuedeCapturar", p => p.RequireRole("ADMIN", "CAPTURISTA"));
     // Solo administradores.
     o.AddPolicy("SoloAdmin", p => p.RequireRole("ADMIN"));
 });

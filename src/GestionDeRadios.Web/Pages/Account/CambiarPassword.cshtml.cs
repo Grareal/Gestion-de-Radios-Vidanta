@@ -38,6 +38,9 @@ public class CambiarPasswordModel : PageModel
         await _db.SaveChangesAsync();
 
         TempData["Ok"] = "Contraseña actualizada correctamente.";
+        if (User.IsInRole("CAPTURISTA"))
+            return RedirectToPage("/Ordenes/Create");
+
         return RedirectToPage("/Index");
     }
 }

@@ -33,12 +33,18 @@ public class LoginModel : PageModel
             return Page();
         }
 
+        if (u.Rol == null || string.IsNullOrWhiteSpace(u.Rol.Clave))
+        {
+            Error = "El usuario no tiene un rol valido asignado.";
+            return Page();
+        }
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, u.UsuarioId.ToString()),
             new(ClaimTypes.Name, u.UsuarioLogin),
-            new("nombre", u.NombreCompleto),
-            new(ClaimTypes.Role, u.Rol!.Clave)
+            new("nombre", string.IsNullOrWhiteSpace(u.NombreCompleto) ? u.UsuarioLogin : u.NombreCompleto),
+            new(ClaimTypes.Role, u.Rol.Clave)
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
@@ -49,6 +55,9 @@ public class LoginModel : PageModel
 
         if (u.DebeCambiarPwd)
             return RedirectToPage("/Account/CambiarPassword");
+
+        if (u.Rol.Clave == "CAPTURISTA")
+            return RedirectToPage("/Ordenes/Create");
 
         if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
             return LocalRedirect(ReturnUrl);

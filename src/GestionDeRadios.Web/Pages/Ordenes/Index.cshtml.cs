@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionDeRadios.Web.Pages.Ordenes;
 
-[Authorize]
+[Authorize(Policy = "SoloAdmin")]
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
